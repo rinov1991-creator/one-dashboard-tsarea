@@ -245,7 +245,7 @@
 
 <script>
   // Alamat web app Apps Script (/exec). Hanya dipakai kalau halaman ini dibuka di luar Apps Script, mis. GitHub Pages.
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzeIGRgge9jFYqSjYxCDmo-Hdc04eQ9Ws9hlrwKVJDEn-SVqhybslf1P6I07cn_LcW9mA/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwbaKe3pHazPKay6x0P_vKm84wN9-ADG5iXNh0P1qOAL0KsOpMWVm87jbT0-ZKQEOdEZA/exec';
   if (typeof google === 'undefined' || !google.script || !google.script.run) {
     const mk = (sh, fh) => new Proxy({}, { get: (_, k) => {
       if (k === 'withSuccessHandler') return f => mk(f, fh);
