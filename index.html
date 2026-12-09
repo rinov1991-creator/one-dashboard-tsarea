@@ -120,6 +120,13 @@
   kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:2px 7px; margin:0 4px; background:var(--card2); color:var(--txt); font:inherit; }
   @media (max-width:1000px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:560px) { .stats { gap:10px; } .st b { font-size:22px; } .cards { grid-template-columns:minmax(0,1fr); } .rc { min-height:0; } .foot span:first-child { display:none; } }
+  input[type=time] { -webkit-appearance:none; appearance:none; display:block; width:100%; min-height:48px; text-align:left; }
+  .g3 { display:grid; grid-template-columns:2fr 1fr 1fr; gap:0 14px; } .g3 > div { min-width:0; }
+  @media (max-width:640px) { .g3 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .g3 > div:first-child { grid-column:1/-1; } }
+  .warnbox { border-left:3px solid #f5b82e; } .warnbox h3 { margin:0 0 8px; font-size:13px; color:#f5b82e; text-transform:uppercase; }
+  .warnbox p { margin:0 0 8px; font-size:13px; line-height:1.65; color:#d0d0d8; } .hl { color:#f5b82e; font-weight:700; } .rdw { color:#ff6b81; font-weight:800; } .ylw { color:#e8f84a; font-weight:700; }
+  #barDaily { display:none; } body.indaily #barDaily { display:block; } body.indaily .foot { display:none; }
+  .bar #dStatus { flex:1; margin:0; font-size:12px; }
   .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(12,12,15,.92); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding:12px 16px; z-index:5; }
   .bar div { max-width:1180px; margin:0 auto; display:flex; align-items:center; gap:14px; } .bar #status { flex:1; margin:0; font-size:12px; }
   .ok { color:var(--ok); font-weight:700; } .warn { color:#ffb020; font-weight:700; } .err { color:#ff6b81; font-weight:700; }
@@ -214,7 +221,7 @@
     </section>
 
     <section class="card">
-      <div class="sh"><span class="no">06</span><div><h2>Foto dokumentasi</h2><p>2 foto per baris, 4 per halaman, maksimal 20 foto (7 x 9 cm, proporsi tetap)</p></div><span class="req">Min. 4 foto</span></div>
+      <div class="sh"><span class="no">06</span><div><h2>Foto dokumentasi</h2><p id="ketFoto">2 foto per baris, 4 per halaman, maksimal 20 foto</p></div><span class="req" id="reqFoto">Min. 4 foto</span></div>
       <div class="grid" id="fotos"></div>
       <button class="sec" id="addFoto" type="button">+ Tambah foto</button>
       <button class="sec" id="delFoto" type="button" style="display:none;margin-left:8px">- Hapus foto terakhir</button>
@@ -238,14 +245,26 @@
     <div class="card info"><b>Pencatatan otomatis.</b> Setiap report dicatat di tab Log (Google Sheet): nama dokumen, author, tanggal cetak, dan link PDF di Google Drive.</div>
   </aside></div>
   </div>
+
+  <div id="dailyView" style="display:none">
+    <button class="sec" id="btnMenuD" type="button" style="margin:14px 0 12px">&larr; Menu</button>
+    <section class="card warnbox">
+      <h3>Perhatikan ini sebelum di isi klgg!!!</h3>
+      <p>Catat <b>SEMUA</b> aktivitas seharian tanpa kecuali! Mulai dari jam masuk kantor <span class="hl">(09.30)</span>, jam istirahat, sampai jam pulang. Waktu kosong atau jam &ldquo;gabut&rdquo; pun <span class="rdw">WAJIB</span> diisi. <u>Jangan ada waktu yang bolong!</u></p>
+      <p style="font-size:12px;color:var(--mut)">Kalo belum paham tanya lagi klg, jangan diem dan soktau!!! Bisa lapor lebih dari 1 activity sekaligus (maks 3) pake tombol <span class="ylw">"+ Tambah Activity"</span> di bawah.</p>
+    </section>
+    <div id="dailyBlocks"></div>
+    <div style="text-align:center;margin:4px 0 8px"><button class="sec" id="addAct" type="button" style="margin:0">+ Tambah Activity</button><div class="hint">Maksimal 3 activity per kirim</div></div>
+  </div>
 </div>
+<div class="bar" id="barDaily"><div><p id="dStatus" class="hint">Pastikan kolom wajib sudah terisi.</p><button class="pri" id="btnKirimD" type="button">KIRIM LAPORAN</button></div></div>
 <footer class="foot" id="foot"><span>Pintasan:<kbd>1-7</kbd>Pilih menu<kbd>ESC</kbd>Kembali</span><span>BLiP Field Ops</span></footer>
 
 <div class="bar"><div><p id="status" class="hint">Pastikan semua isian wajib sudah lengkap.</p><button class="pri" id="btnGen" type="button">Buat PDF</button></div></div>
 
 <script>
   // Alamat web app Apps Script (/exec). Hanya dipakai kalau halaman ini dibuka di luar Apps Script, mis. GitHub Pages.
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwbaKe3pHazPKay6x0P_vKm84wN9-ADG5iXNh0P1qOAL0KsOpMWVm87jbT0-ZKQEOdEZA/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyFKbKIont8pdGeWSdWvqVcqxdz_4mxdZH9ndOArtUPtYQFWjJ8KhuV25Wojqxa6AwOfw/exec';
   if (typeof google === 'undefined' || !google.script || !google.script.run) {
     const mk = (sh, fh) => new Proxy({}, { get: (_, k) => {
       if (k === 'withSuccessHandler') return f => mk(f, fh);
@@ -259,9 +278,11 @@
     } });
     window.google = { script: { run: mk(null, null) } };
   }
-  const MIN_FOTO = 4;        // ubah jika foto tidak wajib semua
+  let MIN_FOTO = 4;          // diatur per jenis report (minFoto)
+  const FOTO_PENUH = false;  // false: seluruh foto, hanya diperkecil (tanpa dipotong) | true: dipotong di tengah agar memenuhi kotak
+  const BOX_RASIO = 8.3 / 8.5;   // lebar / tinggi kotak foto (samakan dengan CFG di Code.gs)
   const MAX_BARIS = 15;
-  const MAX_FOTO = 20;
+  let MAX_FOTO = 20;
   const fotoData = [];
   let rep = null, jenisAktif = '';
   const extra = { lebar: null, topo: null };
@@ -378,11 +399,19 @@
     rd.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const m = 1100, s = Math.min(1, m / Math.max(img.width, img.height));
-        const cv = document.createElement('canvas');
-        cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        const url = cv.toDataURL('image/jpeg', 0.75);
+        const potong = FOTO_PENUH && typeof i === 'number';   // kotak foto biasa dipenuhi; Topologi/Dokumentasi lebar tidak dipotong
+        let sx = 0, sy = 0, sw = img.width, sh = img.height, cw, ch;
+        if (potong) {
+          if (sw / sh > BOX_RASIO) { sw = Math.round(sh * BOX_RASIO); sx = Math.round((img.width - sw) / 2); }
+          else { sh = Math.round(sw / BOX_RASIO); sy = Math.round((img.height - sh) / 2); }
+          cw = 900; ch = Math.round(900 / BOX_RASIO);
+        } else {
+          const m = MAX_FOTO > 20 ? 900 : 1100, s = Math.min(1, m / Math.max(img.width, img.height));
+          cw = Math.round(img.width * s); ch = Math.round(img.height * s);
+        }
+        const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+        const url = cv.toDataURL('image/jpeg', MAX_FOTO > 20 ? 0.72 : 0.8);
         simpanFoto(i, url.split(',')[1]); upd();
         const p = $('p' + i); p.src = url; p.style.display = 'block';
       };
@@ -421,7 +450,7 @@
     if (d.vendorOn && !d.vPerusahaan) return 'Perusahaan vendor belum diisi.';
     if (d.vendorOn && !d.vNama) return 'Nama vendor belum diisi.';
     if (d.tglSelesai < d.tglMulai) return 'Tanggal selesai lebih awal dari tanggal mulai.';
-    if (fotoData.slice(0, MIN_FOTO).some(x => !x)) return 'Foto 1-' + MIN_FOTO + ' wajib diupload.';
+    if (fotoData.filter(Boolean).length < MIN_FOTO) return 'Minimal ' + MIN_FOTO + ' foto wajib diupload.';
     return '';
   }
 
@@ -437,8 +466,8 @@
         let html = '<h2>Selesai</h2><div>' + esc(r.name) + '</div>';
         if (r.saved) {
           html += '<div class="ok">PDF tersimpan di Google Drive.</div>' +
-            '<a class="dl" href="' + esc(r.url) + '" target="_blank">Buka PDF</a>' +
-            '<a class="dl alt" href="' + esc(r.downloadUrl) + '" target="_blank">Unduh</a>';
+            '<a class="dl" href="#" id="btnUnduh">Unduh PDF</a>' +
+            '<a class="dl alt" href="' + esc(r.url) + '" target="_blank" rel="noopener">Buka di Drive</a>';
         } else {
           const bytes = Uint8Array.from(atob(r.b64), c => c.charCodeAt(0));
           const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
@@ -450,6 +479,7 @@
           ? '<div class="ok">Tercatat di log (No. ' + r.logNo + ').</div>'
           : '<div class="warn">PDF jadi, tapi gagal dicatat di Google Sheet (' + esc(r.logMsg || 'tidak diketahui') + ').</div>';
         $('hasil').innerHTML = html;
+        if (r.saved) $('btnUnduh').onclick = ev => { ev.preventDefault(); unduhPdf(r.fileId, r.name, $('btnUnduh')); };
         $('hasil').style.display = 'block';
         $('hasil').scrollIntoView({ behavior: 'smooth' });
       })
@@ -507,7 +537,7 @@
     patroli: 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
     link: 'M7 17L17 7M8 7h9v9'
   };
-  IK.cal = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'; IK.ok = 'M20 6L9 17l-5-5'; IK.stack = 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4';
+  IK.daily = 'M9 3h6v3H9zM7 5H5v16h14V5h-2M8 12h8M8 16h5'; IK.cal = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'; IK.ok = 'M20 6L9 17l-5-5'; IK.stack = 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4';
   IK.users = 'M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8';
   const ikon = (d, c) => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="' + (c || '#f3f3f5') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
   [['icHari', 'cal'], ['icBulan', 'ok'], ['icTotal', 'stack'], ['icAuthor', 'users']].forEach(a => { $(a[0]).innerHTML = ikon(IK[a[1]], '#ff6a00'); });
@@ -534,6 +564,12 @@
           b.innerHTML = '<div class="rtop"><span class="ric">' + ikon(IK[x.id] || IK.link, x.warna) + '</span><div class="rmeta"><b>[' + (i + 1) + ']</b><span>' + esc(mt[0]) + '</span></div></div><h3>' + esc(x.nama) + '</h3><p>' + esc(mt[1]) + '</p><div class="rfoot"><span>Buka Formulir</span><i>&rarr;</i></div>';
           b.onclick = () => bukaReport(x); t.appendChild(b);
         });
+        if (m.daily) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'rc'; b.dataset.cari = 'daily report harian aktivitas';
+          b.style.setProperty('--c', m.daily.warna); b.style.setProperty('--ca', rgba(m.daily.warna, .12)); b.style.setProperty('--cb', rgba(m.daily.warna, .4));
+          b.innerHTML = '<div class="rtop"><span class="ric">' + ikon(IK.daily, m.daily.warna) + '</span><div class="rmeta"><b>[' + (m.reports.length + 1) + ']</b><span>Harian</span></div></div><h3>' + esc(m.daily.nama) + '</h3><p>Catat seluruh aktivitas harian: jam, site, klasifikasi, action, status, dan personil. Maksimal 3 activity per kirim.</p><div class="rfoot"><span>Buka Formulir</span><i>&rarr;</i></div>';
+          b.onclick = bukaDaily; t.appendChild(b);
+        }
         m.segera.forEach(n => {
           const d = document.createElement('div'); d.className = 'rc off'; d.dataset.cari = n.toLowerCase();
           d.innerHTML = '<div class="rtop"><span class="ric">' + ikon(IK.patroli, '#8d8d98') + '</span><div class="rmeta"><b>SEGERA</b><span>Roadmap</span></div></div><h3>' + esc(n) + '</h3><p>Audit rute jalur kabel optik, mitigasi kabel kendor, inventarisasi tiang bersama, dan pelaporan potensi bahaya pohon/alat berat.</p><div class="rfoot"><span>Modul Dalam Pengembangan</span></div>';
@@ -547,6 +583,24 @@
       })
       .getMenu(tiket);
   }
+  const idDrive = u => (String(u).match(/\/d\/([-\w]+)/) || [])[1] || '';
+  // Unduh PDF lewat server (login PIN), jadi tim tidak perlu akses ke Google Drive
+  function unduhPdf(id, nama, tombol) {
+    if (!id) return;
+    const awal = tombol.textContent; tombol.textContent = 'Menyiapkan PDF...'; tombol.style.pointerEvents = 'none';
+    const selesai = () => { tombol.textContent = awal; tombol.style.pointerEvents = ''; };
+    google.script.run
+      .withSuccessHandler(x => {
+        selesai();
+        const bytes = Uint8Array.from(atob(x.b64), c => c.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        const a = document.createElement('a'); a.href = url; a.download = x.name || nama || 'report.pdf';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      })
+      .withFailureHandler(e => { selesai(); if (sesiHabis(e)) return; alert('Gagal mengunduh: ' + (e.message || e)); })
+      .ambilPdf(tiket, id);
+  }
   function muatRingkasan() {
     google.script.run
       .withSuccessHandler(x => {
@@ -555,8 +609,9 @@
         if (!x.terbaru.length) tb.innerHTML = '<tr><td colspan="6" class="hint">Belum ada report.</td></tr>';
         x.terbaru.forEach(z => {
           const tr = document.createElement('tr');
-          tr.innerHTML = '<td class="mono">' + esc(z.no) + '</td><td><span class="tag">' + esc(z.jenis || '-') + '</span></td><td>' + esc(z.nama) + '</td><td>' + esc(z.author) + '</td><td class="mono">' + ago(x.sekarang - z.waktu) + '</td><td>' + (z.url ? '<a class="btn2" href="' + esc(z.url) + '" target="_blank" rel="noopener">Buka PDF</a>' : '-') + '</td>';
+          tr.innerHTML = '<td class="mono">' + esc(z.no) + '</td><td><span class="tag">' + esc(z.jenis || '-') + '</span></td><td>' + esc(z.nama) + '</td><td>' + esc(z.author) + '</td><td class="mono">' + ago(x.sekarang - z.waktu) + '</td><td>' + (z.url ? '<a class="btn2 dlpdf" href="#" data-id="' + esc(idDrive(z.url)) + '">Unduh PDF</a>' : '-') + '</td>';
           tb.appendChild(tr);
+          const a = tr.querySelector('.dlpdf'); if (a) a.onclick = ev => { ev.preventDefault(); unduhPdf(a.dataset.id, z.nama, a); };
         });
       })
       .withFailureHandler(e => {
@@ -571,13 +626,14 @@
     document.querySelectorAll('#tiles .rc').forEach(c => { c.style.display = !q || (c.dataset.cari || '').includes(q) ? '' : 'none'; });
   };
   document.addEventListener('keydown', e => {
-    const inForm = document.body.classList.contains('inform');
+    const inForm = document.body.classList.contains('inform') || document.body.classList.contains('indaily');
     if (e.key === 'Escape' && inForm) { tampilMenu(); return; }
     if (!inForm && !document.body.classList.contains('locked') && /^[1-9]$/.test(e.key) && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '')) {
       const c = document.querySelectorAll('#tiles .rc:not(.off)')[+e.key - 1]; if (c) c.click();
     }
   });
   function tampilMenu() {
+    $('dailyView').style.display = 'none'; document.body.classList.remove('indaily');
     $('menuView').style.display = ''; $('formView').style.display = 'none'; document.body.classList.remove('inform');
     $('h1').textContent = 'Pilih Jenis Report';
     $('crumb').innerHTML = 'Operasional FO / Dokumentasi Lapangan / <b>Menu</b>';
@@ -600,6 +656,10 @@
   function bukaReport(x) {
     if (jenisAktif && jenisAktif !== x.id) resetForm();
     jenisAktif = x.id; rep = x;
+    MIN_FOTO = x.minFoto || 4; MAX_FOTO = x.maxFoto || 20; aturTombolFoto();
+    [...$('fotos').children].forEach((d, k) => { d.querySelector('strong').textContent = 'Foto ' + (k + 1) + (k < MIN_FOTO ? ' *' : ''); });
+    $('ketFoto').textContent = 'Foto ditata 2 per baris, 4 per halaman. Maksimal ' + MAX_FOTO + ' foto' + (FOTO_PENUH ? ', dipotong di tengah agar memenuhi kotak.' : '.');
+    $('reqFoto').textContent = 'Min. ' + MIN_FOTO + ' foto';
     $('secVendor').style.display = x.vendor ? '' : 'none';
     $('boxOdp').style.display = x.odp ? '' : 'none';
     $('wrapMulai').style.display = x.satuTanggal ? 'none' : '';
@@ -614,6 +674,108 @@
   }
   $('btnMenu').onclick = tampilMenu;
 
+  // ----- Daily Report (ditulis ke Google Sheet daily lewat server) -----
+  const DAILY_PERSONIL = ["Rinov", "Rifky", "Supandi", "Riadi", "Zawaid", "Rian", "Pande", "Dimas", "Artha"];
+  const DAILY_MAX = 3;
+  const DAILY_DEFAULT = {
+    layanan: ["B2B", "Retail", "Infra"], status: ["Done", "Pending"], vendor: ["Vendor Bagus", "Vendor Tegar", "Vendor SJB"], personil: DAILY_PERSONIL,
+    klasifikasi: ["Dismantle", "Instalasi", "Maintenance Distribusi", "Maintenance Lastmile FO", "Maintenance Lastmile WE", "Maintenance Lokalan", "Maintenance Perangkat", "Migrasi", "Perbantuan", "Preventive", "Relokasi", "Survey", "Visit", "Other"],
+    subMap: {
+      "Dismantle": ["Pengecekan Ke Lokasi", "Pengambilan Perangkat"],
+      "Instalasi": ["Access Point", "Add On", "Backbone", "Aktivasi Perangkat", "Segment Patner", "Beli Putus", "Backup Fo", "Backup We", "Mainlink Fo", "Mainlink We", "Netstream"],
+      "Maintenance Distribusi": ["Core Putus Di JB", "Kelistrikan", "Rabasan - Pohon Tumbang", "Vandalisme", "Tabrak Kendaraan", "Kebakaran", "Problem ODP", "Redaman Tinggi", "Problem ODC"],
+      "Maintenance Lastmile FO": ["Redaman Tinggi", "Problem Roset", "Problem ODP", "Vandalisme", "Tabrak Kendaraan", "Rabasan - Pohon Tumbang", "Kebakaran", "Kelistrikan", "Core Putus Di OTB", "Core Putus Di ODC", "Pigtail Bermasalah"],
+      "Maintenance Lastmile WE": ["Adaptor Poe Rusak", "Perangkat Rusak", "Repointing", "RJ-45 Bad", "Kelistrikan", "Link Drop"],
+      "Maintenance Lokalan": ["Lan Putus", "RJ-45 Rusak", "Access Point Bermasalah", "Speedtest Tidak Maksimal", "Blank Spot"],
+      "Maintenance Perangkat": ["Perangkat Aktif Lastmile - Hank", "Perangkat Pasif Lastmile - Hank", "Adaptor Rusak", "Tunning Channel"],
+      "Migrasi": ["Migrasi Lastmile", "Migrasi Layanan"], "Perbantuan": ["Perbantuan Operation"],
+      "Preventive": ["Patroli", "Perbaikan Tiang/Relokasi", "Perapihan ODP", "Pelurusan Core", "Instalasi ODP", "Instalasi JB+ODP", "Instalasi ODC", "Instalasi OTB", "OTDR Distribusi", "Pengisian Pulsa Listrik", "Pengecekan Pulsa Listrik", "Perbaiki AC", "Pemasangan Splitter", "Rapat Bersama Intansi", "Penitikan Tiang", "Penurunan Redaman", "Pergantian Perangkat", "Pergantian Splitter", "Perapian Kabel Bersama PU", "Pengecekan Redaman ODC", "Pengecekan ODP", "Pengecekan BTS/BSC", "Perapian Panel", "Migrasi Kabel SJUT", "Survey SJUT", "Instalasi JB"],
+      "Relokasi": ["Relokasi Satu Bangunan", "Relokasi Beda Alamat"],
+      "Survey": ["Survey Lastmile", "Survey Lokalan", "Survey Segment", "Survey Jalur"],
+      "Visit": ["Additional", "Kabel Tidak Rapi", "Edukasi", "Reposisi Perangkat"],
+      "Other": ["Briefing", "Istirahat", "Menunggu PIC On Office", "Menunggu PIC On Site", "Menunggu Vendor", "Standby", "Terkendala Cuaca", "Menunggu Material", "Perjalanan"]
+    }
+  };
+  let DCFG = DAILY_DEFAULT, dCounter = 0, dLoaded = false;
+  const titleCase = s => !s ? '' : s.toLowerCase().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const isMaint = k => /maintenance/i.test(k || '');
+  const optHtml = (list, ph) => '<option value="">' + esc(ph || '') + '</option>' + (list || []).map(i => '<option value="' + esc(i) + '">' + esc(i) + '</option>').join('');
+  const dPersonilHtml = () => ((DCFG.personil && DCFG.personil.length) ? DCFG.personil : DAILY_PERSONIL).map(n =>
+    '<label class="chip"><input type="checkbox" class="dpers" value="' + esc(n.toLowerCase()) + '" data-label="' + esc(n) + '"><span class="av">' + esc(n.slice(0, 2).toUpperCase()) + '</span>' + esc(n) + '</label>').join('');
+  function dBlockHtml(n) {
+    return '<section class="card dblock" id="dblock-' + n + '" data-suffix="' + n + '">' +
+      '<div class="sh"><span class="no dnum">' + n + '</span><div><h2 class="dtitle">Activity</h2><p class="dtag">Entry Utama</p></div><button type="button" class="sec drm" style="margin:0 0 0 auto;display:none">Hapus</button></div>' +
+      '<div class="g3"><div><label>Tanggal *</label><input type="date" data-f="tanggal"></div><div><label>Jam Start *</label><input type="time" data-f="start"></div><div><label>Jam End *</label><input type="time" data-f="end"></div></div>' +
+      '<div class="grid"><div><label>Nama Site / Pelanggan *</label><input type="text" data-f="namaSite" placeholder="Masukkan nama site..."></div><div><label>Layanan *</label><select data-f="layanan">' + optHtml(DCFG.layanan, '-- Pilih Layanan --') + '</select></div></div>' +
+      '<div class="grid"><div><label>Case Klasifikasi *</label><select data-f="klasifikasi" class="dklas">' + optHtml(DCFG.klasifikasi, '-- Pilih Klasifikasi --') + '</select></div><div><label>Sub Klasifikasi</label><select data-f="subKlasifikasi"><option value="">-- Pilih Case Dulu --</option></select></div></div>' +
+      '<label>No Tiket <span class="dtk" style="text-transform:none;color:#6d6d78">(optional)</span></label><input type="text" data-f="noTiket" placeholder="Wajib diisi kalau Case = Maintenance">' +
+      '<div class="grid"><div><label>Problem</label><textarea data-f="problem" rows="3" placeholder="Wajib diisi kalau ada kendala"></textarea></div><div><label>Action *</label><textarea data-f="action" rows="3" placeholder="Lampirkan action sejelas mungkin"></textarea></div></div>' +
+      '<div class="grid"><div><label>Status *</label><select data-f="status">' + optHtml(DCFG.status, '-- Pilih Status --') + '</select></div><div><label>Vendor</label><select data-f="vendor">' + optHtml(DCFG.vendor, '-- Pilih Vendor --') + '</select></div></div>' +
+      '<label>Personil Lapangan</label><div class="chips">' + dPersonilHtml() + '</div></section>';
+  }
+  function dRefresh() {
+    const bl = [...document.querySelectorAll('.dblock')];
+    bl.forEach((b, i) => {
+      b.querySelector('.dnum').textContent = i + 1; b.querySelector('.dtitle').textContent = 'Activity ' + (i + 1);
+      b.querySelector('.dtag').textContent = i === 0 ? 'Entry Utama' : 'Tambahan';
+      b.querySelector('.drm').style.display = bl.length > 1 ? '' : 'none';
+    });
+    $('addAct').disabled = bl.length >= DAILY_MAX;
+  }
+  function dAdd() {
+    if (document.querySelectorAll('.dblock').length >= DAILY_MAX) return;
+    dCounter++; $('dailyBlocks').insertAdjacentHTML('beforeend', dBlockHtml(dCounter)); dRefresh();
+  }
+  function dReset() { $('dailyBlocks').innerHTML = ''; dCounter = 0; dAdd(); window.scrollTo(0, 0); }
+  function bukaDaily() {
+    $('menuView').style.display = 'none'; $('formView').style.display = 'none'; $('dailyView').style.display = '';
+    document.body.classList.remove('inform'); document.body.classList.add('indaily');
+    $('h1').textContent = 'Daily Report';
+    $('crumb').innerHTML = 'Operasional FO / Dokumentasi Lapangan / <b>Daily Report</b>';
+    window.scrollTo(0, 0);
+    if (dLoaded) { if (!document.querySelector('.dblock')) dAdd(); return; }
+    $('dStatus').textContent = 'Memuat pilihan dari sheet...';
+    const pakai = c => { dLoaded = true; DCFG = c; $('dStatus').textContent = 'Pastikan kolom wajib sudah terisi.'; if (!document.querySelector('.dblock')) dAdd(); };
+    google.script.run
+      .withSuccessHandler(c => { const pick = k => (c[k] && c[k].length) ? c[k] : DAILY_DEFAULT[k]; pakai({ layanan: pick('layanan'), status: pick('status'), vendor: pick('vendor'), personil: pick('personil'), klasifikasi: pick('klasifikasi'), subMap: (c.subMap && Object.keys(c.subMap).length) ? c.subMap : DAILY_DEFAULT.subMap }); })
+      .withFailureHandler(e => { if (sesiHabis(e)) return; pakai(DAILY_DEFAULT); })
+      .getDailyConfig(tiket);
+  }
+  function dCollect(b) {
+    const g = f => { const el = b.querySelector('[data-f="' + f + '"]'); return el ? el.value : ''; };
+    const ti = g('tanggal'); let tgl = ''; if (ti) { const p = ti.split('-'); tgl = p[2] + '-' + p[1] + '-' + p[0]; }
+    const pers = [...b.querySelectorAll('.dpers:checked')].map(c => c.dataset.label);
+    return { noTiket: g('noTiket').trim(), tanggal: tgl, start: g('start'), end: g('end'), namaSite: titleCase(g('namaSite')), klasifikasi: g('klasifikasi'),
+      subKlasifikasi: g('subKlasifikasi'), problem: titleCase(g('problem')), action: titleCase(g('action')), status: g('status'), layanan: g('layanan'),
+      tim: g('vendor') + ' (' + pers.join(', ') + ')', personil: pers };
+  }
+  function dValidate(a, n) {
+    const m = [];
+    if (!a.tanggal) m.push('Tanggal'); if (!a.start) m.push('Jam Start'); if (!a.end) m.push('Jam End'); if (!a.namaSite) m.push('Nama Site');
+    if (!a.klasifikasi) m.push('Case Klasifikasi'); if (!a.layanan) m.push('Layanan'); if (!a.action) m.push('Action'); if (!a.status) m.push('Status');
+    if (isMaint(a.klasifikasi) && !a.noTiket) m.push('No Tiket (wajib untuk Maintenance)');
+    return m.length ? 'Activity ' + n + ': kolom wajib belum diisi -> ' + m.join(', ') : null;
+  }
+  document.addEventListener('change', e => {
+    if (!e.target.matches || !e.target.matches('.dklas')) return;
+    const b = e.target.closest('.dblock'), k = e.target.value;
+    b.querySelector('[data-f="subKlasifikasi"]').innerHTML = optHtml(DCFG.subMap[k], '-- Pilih Sub Klasifikasi --');
+    b.querySelector('.dtk').textContent = isMaint(k) ? '* wajib (Maintenance)' : '(optional)';
+  });
+  $('dailyView').addEventListener('click', e => { const x = e.target.closest('.drm'); if (x && document.querySelectorAll('.dblock').length > 1) { x.closest('.dblock').remove(); dRefresh(); } });
+  $('addAct').onclick = dAdd;
+  $('btnMenuD').onclick = tampilMenu;
+  $('btnKirimD').onclick = () => {
+    const acts = [], errs = [];
+    document.querySelectorAll('.dblock').forEach((b, i) => { const a = dCollect(b), er = dValidate(a, i + 1); if (er) errs.push(er); acts.push(a); });
+    if (errs.length) { $('dStatus').innerHTML = '<span class="err">' + errs.map(esc).join('<br>') + '</span>'; return; }
+    $('btnKirimD').disabled = true; $('dStatus').textContent = 'Mengirim...';
+    google.script.run
+      .withSuccessHandler(x => { $('btnKirimD').disabled = false; $('dStatus').innerHTML = '<span class="ok">LAPORAN TERKIRIM (' + x.jumlah + ' activity).</span>'; dReset(); })
+      .withFailureHandler(e => { $('btnKirimD').disabled = false; if (sesiHabis(e)) return; $('dStatus').innerHTML = '<span class="err">Gagal: ' + esc(e.message || e) + '</span>'; })
+      .kirimDaily(tiket, { activities: acts });
+  };
+
   // ----- login PIN -----
   let tiket = '';
   const simpan = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
@@ -621,7 +783,7 @@
   function sesiHabis(e) {
     if (!String((e && e.message) || e).includes('SESI_HABIS')) return false;
     tiket = ''; simpan('tiketBA', '');
-    if (!$('spvNama').value && !$('namaSite').value) document.body.classList.add('locked');   // form sudah terisi: jangan disembunyikan
+    if (!$('spvNama').value && !$('namaSite').value && !document.body.classList.contains('indaily')) document.body.classList.add('locked');   // form sudah terisi: jangan disembunyikan
     $('lgErr').textContent = 'Sesi habis, silakan masuk lagi.';
     $('login').classList.add('show');
     return true;
