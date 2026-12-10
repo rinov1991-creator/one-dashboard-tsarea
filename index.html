@@ -314,7 +314,6 @@
     .out-btn{height:32px;padding:0 10px;font-size:11px}
     .usr-box{padding-left:0;gap:0}
     .sub,.usr-meta,.avatar,.fops{display:none}
-    /* Cegah auto-zoom layar di Safari iOS saat mengetuk kolom input */
     .card input[type=text],.card input[type=password],.card input[type=date],.card select,.card textarea,
     .modal input[type=text],.modal input[type=password],.tbl input,.filterbar input,.filterbar select{font-size:16px}
   }
@@ -617,7 +616,7 @@
 
 <script>
 // URL Web App Apps Script (/exec) untuk halaman yang di-host di luar Apps Script (mis. GitHub Pages).
-const API_URL = 'https://script.google.com/macros/s/AKfycbyFKbKIont8pdGeWSdWvqVcqxdz_4mxdZH9ndOArtUPtYQFWjJ8KhuV25Wojqxa6AwOfw/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxM-QoQmr5rcrS9BNzbWCwzuliWAtF1GgWP5k5SAA9rRhEXM8T7kfaqzXVrZr7uS_UmaA/exec';
 
 // ---------- Tema Dark / Light Mode ----------
 function sinkronIkonTema() {
@@ -701,6 +700,12 @@ function rapikanInput(el) {
   if (!el) return;
   if (el.value.trim()) el.value = kapitalKata(el.value);
   upd();
+}
+function rapikanJam(v) {
+  const clean = String(v == null ? '' : v).trim().replace(/\./g, ':');
+  const m = clean.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (!m) return clean;
+  return String(m[1]).padStart(2, '0') + ':' + String(m[2]).padStart(2, '0');
 }
 
 // Jam WITA langsung dari waktu server (dengan detik HH:MM:SS WITA)
@@ -920,7 +925,6 @@ function renderMenu() {
   const box = document.getElementById('tiles');
   let html = '', idx = 1;
 
-  // Kartu [1]: Daily Report
   if (MENU.daily) {
     const n = idx++;
     html += '<button type="button" class="tile" style="--tcol:' + MENU.daily.warna + '" onclick="bukaDaily()">' +
@@ -929,7 +933,6 @@ function renderMenu() {
       '<div class="go"><span>Buka Formulir</span><span class="arr">→</span></div></button>';
   }
 
-  // Kartu [2]..[8]: Berita Acara
   MENU.reports.forEach(function (r) {
     const n = idx++;
     html += '<button type="button" class="tile" style="--tcol:' + r.warna + '" onclick="buka(\'' + r.id + '\')">' +
@@ -938,7 +941,6 @@ function renderMenu() {
       '<div class="go"><span>Buka Formulir</span><span class="arr">→</span></div></button>';
   });
 
-  // Kartu Segera: Patroli FO
   MENU.segera.forEach(function (s) {
     html += '<div class="tile off"><div><div class="top"><span class="ticon">' + ICONS.segera + '</span><span class="tag">Segera</span></div>' +
       '<h3>' + esc(s) + '</h3><p>Template dokumen sedang disiapkan untuk operasional lapangan.</p></div>' +
@@ -948,7 +950,6 @@ function renderMenu() {
   box.innerHTML = html;
 }
 
-// Pintasan keyboard: angka 1..9 pilih kartu pada menu, ESC kembali ke menu
 document.addEventListener('keydown', function (e) {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
   if (!document.getElementById('menuView').classList.contains('hide') && MENU) {
@@ -1520,7 +1521,7 @@ function unduhPdf(id, el) {
 // ---------- Daily Report ----------
 const DAILY_DEFAULT = {
   layanan: ['B2B', 'Retail', 'Infra'],
-  status: ['Done', 'Open', 'On Progress'],
+  status: ['Done', 'Pending', 'Open', 'On Progress'],
   vendor: ['Internal'],
   personil: ['Rinov', 'Rifky', 'Supandi', 'Riadi', 'Zawaid', 'Rian', 'Pande', 'Dimas', 'Artha'],
   klasifikasi: ['Maintenance', 'Instalasi', 'Preventive', 'Relokasi', 'Dismantle', 'Visit'],
@@ -1528,14 +1529,21 @@ const DAILY_DEFAULT = {
 };
 let DAILY_CFG = null, ACTS = [];
 
+function defaultTimValue(cfg) {
+  const list = (cfg && Array.isArray(cfg.vendor)) ? cfg.vendor : DAILY_DEFAULT.vendor;
+  const found = list.filter(function (v) { return /^internal$/i.test(String(v || '').trim()); })[0];
+  return found || 'Internal';
+}
+
 function bukaDaily() {
   document.getElementById('menuView').classList.add('hide');
   document.getElementById('navSearchWrap').classList.add('hide');
   document.getElementById('formView').classList.add('hide');
   document.getElementById('dailyView').classList.remove('hide');
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' });
+  const defTim = defaultTimValue(DAILY_CFG);
   ACTS = [{ tanggal: today, start: '', end: '', noTiket: '', namaSite: '', klasifikasi: '', subKlasifikasi: '',
-            problem: '', action: '', status: '', layanan: '', tim: '', personil: [] }];
+            problem: '', action: '', status: '', layanan: '', tim: defTim, personil: [] }];
   if (!DAILY_CFG) {
     document.getElementById('dCfgNote').textContent = 'Memuat pilihan...';
     call.withSuccessHandler(function (c) {
@@ -1547,10 +1555,12 @@ function bukaDaily() {
         klasifikasi: c.klasifikasi.length ? c.klasifikasi : DAILY_DEFAULT.klasifikasi,
         subMap: c.subMap || {}
       };
+      if (!ACTS[0].tim) ACTS[0].tim = defaultTimValue(DAILY_CFG);
       document.getElementById('dCfgNote').textContent = 'Pilihan siap. Isi minimal 1 activity.';
       renderActivities();
     }).withFailureHandler(function (e) {
       DAILY_CFG = DAILY_DEFAULT;
+      if (!ACTS[0].tim) ACTS[0].tim = defaultTimValue(DAILY_CFG);
       document.getElementById('dCfgNote').textContent = 'Memakai pilihan bawaan.';
       renderActivities();
       if (String(e && e.message || e).indexOf('SESI_HABIS') >= 0) sesiHabis();
@@ -1567,7 +1577,7 @@ function tambahActivity() {
   const prev = ACTS[ACTS.length - 1] || {};
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' });
   ACTS.push({ tanggal: prev.tanggal || today, start: '', end: '', noTiket: '', namaSite: '', klasifikasi: '', subKlasifikasi: '',
-              problem: '', action: '', status: '', layanan: '', tim: prev.tim || '', personil: (prev.personil || []).slice() });
+              problem: '', action: '', status: '', layanan: '', tim: prev.tim || defaultTimValue(DAILY_CFG), personil: (prev.personil || []).slice() });
   renderActivities();
 }
 
@@ -1599,8 +1609,8 @@ function renderActivities() {
       '<div class="fields">' +
         '<div><label>Tanggal <i>*</i></label><input type="date" required value="' + esc(a.tanggal) + '" onchange="ACTS[' + i + '].tanggal=this.value"></div>' +
         '<div><label>Layanan <i>*</i></label><select required onchange="ACTS[' + i + '].layanan=this.value">' + opsi(cfg.layanan, a.layanan) + '</select></div>' +
-        '<div><label>Jam Start <i>*</i></label><input type="text" required placeholder="09.30" value="' + esc(a.start) + '" oninput="ACTS[' + i + '].start=this.value"></div>' +
-        '<div><label>Jam End <i>*</i></label><input type="text" required placeholder="12.00" value="' + esc(a.end) + '" oninput="ACTS[' + i + '].end=this.value"></div>' +
+        '<div><label>Jam Start <i>*</i></label><input type="text" required placeholder="09:30" value="' + esc(a.start) + '" oninput="ACTS[' + i + '].start=this.value.replace(/\\./g,\':\')" onblur="this.value=rapikanJam(this.value);ACTS[' + i + '].start=this.value"></div>' +
+        '<div><label>Jam End <i>*</i></label><input type="text" required placeholder="12:00" value="' + esc(a.end) + '" oninput="ACTS[' + i + '].end=this.value.replace(/\\./g,\':\')" onblur="this.value=rapikanJam(this.value);ACTS[' + i + '].end=this.value"></div>' +
         '<div><label>No Tiket' + (wajibTiket ? ' <i>*</i>' : ' (opsional)') + '</label>' +
           '<input type="text" placeholder="INC-..."' + (wajibTiket ? ' required' : '') + ' value="' + esc(a.noTiket) + '" oninput="ACTS[' + i + '].noTiket=this.value"></div>' +
         '<div><label>Tim / Vendor</label><select onchange="ACTS[' + i + '].tim=this.value">' + opsi(cfg.vendor, a.tim, '— Pilih Tim —') + '</select></div>' +
@@ -1626,7 +1636,12 @@ function togglePersonil(i, nama) {
 
 function kirimDailyForm(e) {
   e.preventDefault();
-  ACTS.forEach(function (a) { a.namaSite = kapitalKata(a.namaSite); });
+  ACTS.forEach(function (a) {
+    a.namaSite = kapitalKata(a.namaSite);
+    a.start = rapikanJam(a.start);
+    a.end = rapikanJam(a.end);
+    if (!a.tim) a.tim = defaultTimValue(DAILY_CFG);
+  });
   tampilModal(true, 'Mengirim Daily Report...', 'Menyimpan ' + ACTS.length + ' activity ke Google Sheet.');
   document.getElementById('dailySubmitBtn').disabled = true;
   call.withSuccessHandler(function (res) {
