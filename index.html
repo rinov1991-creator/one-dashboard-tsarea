@@ -59,7 +59,7 @@
   .mono{font-family:'JetBrains Mono',monospace}
   .hide{display:none!important}
 
-  /* NAVBAR 1 BARIS RAPI & PROPORSIONAL */
+  /* NAVBAR */
   .nav{position:sticky;top:0;z-index:30;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);width:100%}
   .nav .in{max-width:1320px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:12px;min-height:62px}
   .brand-box{display:flex;align-items:center;gap:12px;flex:0 0 auto;cursor:pointer;user-select:none}
@@ -278,12 +278,6 @@
   .modal h3{margin:0 0 6px;font-size:19px}
   .modal p{margin:0 0 18px;color:var(--mut);font-size:13px;word-break:break-word}
   .modal .acts{display:flex;flex-direction:column;gap:8px}
-
-  .act{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card2);margin-top:14px;min-width:0}
-  .act:first-of-type{margin-top:4px}
-  .act .ahead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-  .act .ahead b{font-size:14px;letter-spacing:-.01em}
-  textarea{resize:vertical;min-height:70px}
 
   @media (max-width:1120px){
     .nav-search-wrap{width:190px;flex-basis:190px}
@@ -547,45 +541,6 @@
       </aside>
     </form>
   </section>
-
-  <!-- ============ DAILY REPORT ============ -->
-  <section id="dailyView" class="hide">
-    <button type="button" class="back" onclick="keMenu()">← Semua Jenis Report</button>
-    <div class="fhead">
-      <div class="swatch" style="color:#e8f84a">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      </div>
-      <div>
-        <h1>Daily Report</h1>
-        <div style="color:var(--mut);font-size:13px">Dicatat ke Google Sheet Daily TS AREA AUTO 2026 (maksimal 3 activity per kirim)</div>
-      </div>
-    </div>
-
-    <form id="dailyForm" class="grid" onsubmit="kirimDailyForm(event)">
-      <div class="card">
-        <div class="btitle" style="margin-bottom:6px"><h3>Daftar Activity</h3><span>Setiap activity menjadi 1 baris di sheet</span></div>
-        <div id="actList"></div>
-        <button type="button" class="btn-sm" id="addActBtn" style="margin-top:14px" onclick="tambahActivity()">+ Tambah Activity</button>
-      </div>
-
-      <aside class="side">
-        <div class="eng-card">
-          <div class="eng-top">
-            <span>DAILY LOG ENGINE</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          </div>
-          <h2 id="dCount">1 Activity</h2>
-          <p class="eng-sub" id="dCfgNote">Memuat pilihan...</p>
-          <div class="eng-div"></div>
-          <div class="eng-meta">
-            <div class="eng-row"><span>Target Sheet:</span><b>Area Auto 2026</b></div>
-            <div class="eng-row"><span>Format Output:</span><b>Google Sheet Row</b></div>
-          </div>
-          <button type="submit" class="eng-btn" id="dailySubmitBtn">Kirim Daily Report →</button>
-        </div>
-      </aside>
-    </form>
-  </section>
 </main>
 
 <!-- LOGIN -->
@@ -615,8 +570,8 @@
 </div>
 
 <script>
-// URL Web App Apps Script (/exec) untuk halaman yang di-host di luar Apps Script (mis. GitHub Pages).
-const API_URL = 'https://script.google.com/macros/s/AKfycbxM-QoQmr5rcrS9BNzbWCwzuliWAtF1GgWP5k5SAA9rRhEXM8T7kfaqzXVrZr7uS_UmaA/exec';
+// URL Web App Apps Script (/exec) — sama persis dengan daily.html
+const API_URL = 'https://script.google.com/macros/s/AKfycbz8aJ-K33V__m3vC6z-qT3sV1-5b_Y7F8P-z3N0x_A2c_D5e_G8h_J1k_L4m/exec';
 
 // ---------- Tema Dark / Light Mode ----------
 function sinkronIkonTema() {
@@ -700,12 +655,6 @@ function rapikanInput(el) {
   if (!el) return;
   if (el.value.trim()) el.value = kapitalKata(el.value);
   upd();
-}
-function rapikanJam(v) {
-  const clean = String(v == null ? '' : v).trim().replace(/\./g, ':');
-  const m = clean.match(/^(\d{1,2}):(\d{1,2})$/);
-  if (!m) return clean;
-  return String(m[1]).padStart(2, '0') + ':' + String(m[2]).padStart(2, '0');
 }
 
 // Jam WITA langsung dari waktu server (dengan detik HH:MM:SS WITA)
@@ -921,6 +870,10 @@ function filterMenuCards(q) {
   });
 }
 
+function bukaDaily() {
+  window.location.href = 'daily.html';
+}
+
 function renderMenu() {
   const box = document.getElementById('tiles');
   let html = '', idx = 1;
@@ -972,7 +925,6 @@ document.addEventListener('click', function (e) {
 function keMenu() {
   AKTIF = null;
   document.getElementById('formView').classList.add('hide');
-  document.getElementById('dailyView').classList.add('hide');
   document.getElementById('menuView').classList.remove('hide');
   document.getElementById('navSearchWrap').classList.remove('hide');
   window.scrollTo(0, 0);
@@ -1516,146 +1468,6 @@ function unduhPdf(id, el) {
     el.style.pointerEvents = '';
     gagal(e);
   }).ambilPdf(TIKET, id);
-}
-
-// ---------- Daily Report ----------
-const DAILY_DEFAULT = {
-  layanan: ['B2B', 'Retail', 'Infra'],
-  status: ['Done', 'Pending', 'Open', 'On Progress'],
-  vendor: ['Internal'],
-  personil: ['Rinov', 'Rifky', 'Supandi', 'Riadi', 'Zawaid', 'Rian', 'Pande', 'Dimas', 'Artha'],
-  klasifikasi: ['Maintenance', 'Instalasi', 'Preventive', 'Relokasi', 'Dismantle', 'Visit'],
-  subMap: {}
-};
-let DAILY_CFG = null, ACTS = [];
-
-function defaultTimValue(cfg) {
-  const list = (cfg && Array.isArray(cfg.vendor)) ? cfg.vendor : DAILY_DEFAULT.vendor;
-  const found = list.filter(function (v) { return /^internal$/i.test(String(v || '').trim()); })[0];
-  return found || 'Internal';
-}
-
-function bukaDaily() {
-  document.getElementById('menuView').classList.add('hide');
-  document.getElementById('navSearchWrap').classList.add('hide');
-  document.getElementById('formView').classList.add('hide');
-  document.getElementById('dailyView').classList.remove('hide');
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' });
-  const defTim = defaultTimValue(DAILY_CFG);
-  ACTS = [{ tanggal: today, start: '', end: '', noTiket: '', namaSite: '', klasifikasi: '', subKlasifikasi: '',
-            problem: '', action: '', status: '', layanan: '', tim: defTim, personil: [] }];
-  if (!DAILY_CFG) {
-    document.getElementById('dCfgNote').textContent = 'Memuat pilihan...';
-    call.withSuccessHandler(function (c) {
-      DAILY_CFG = {
-        layanan: c.layanan.length ? c.layanan : DAILY_DEFAULT.layanan,
-        status: c.status.length ? c.status : DAILY_DEFAULT.status,
-        vendor: c.vendor.length ? c.vendor : DAILY_DEFAULT.vendor,
-        personil: c.personil.length ? c.personil : DAILY_DEFAULT.personil,
-        klasifikasi: c.klasifikasi.length ? c.klasifikasi : DAILY_DEFAULT.klasifikasi,
-        subMap: c.subMap || {}
-      };
-      if (!ACTS[0].tim) ACTS[0].tim = defaultTimValue(DAILY_CFG);
-      document.getElementById('dCfgNote').textContent = 'Pilihan siap. Isi minimal 1 activity.';
-      renderActivities();
-    }).withFailureHandler(function (e) {
-      DAILY_CFG = DAILY_DEFAULT;
-      if (!ACTS[0].tim) ACTS[0].tim = defaultTimValue(DAILY_CFG);
-      document.getElementById('dCfgNote').textContent = 'Memakai pilihan bawaan.';
-      renderActivities();
-      if (String(e && e.message || e).indexOf('SESI_HABIS') >= 0) sesiHabis();
-    }).getDailyConfig(TIKET);
-  } else {
-    document.getElementById('dCfgNote').textContent = 'Pilihan siap. Isi minimal 1 activity.';
-  }
-  renderActivities();
-  window.scrollTo(0, 0);
-}
-
-function tambahActivity() {
-  if (ACTS.length >= 3) return;
-  const prev = ACTS[ACTS.length - 1] || {};
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' });
-  ACTS.push({ tanggal: prev.tanggal || today, start: '', end: '', noTiket: '', namaSite: '', klasifikasi: '', subKlasifikasi: '',
-              problem: '', action: '', status: '', layanan: '', tim: prev.tim || defaultTimValue(DAILY_CFG), personil: (prev.personil || []).slice() });
-  renderActivities();
-}
-
-function hapusActivity(i) {
-  if (ACTS.length <= 1) return;
-  ACTS.splice(i, 1);
-  renderActivities();
-}
-
-function opsi(list, val, placeholder) {
-  const arr = list ? list.slice() : [];
-  if (val && arr.indexOf(val) < 0) arr.unshift(val);
-  return '<option value="">' + esc(placeholder || '— Pilih —') + '</option>' +
-    arr.map(function (v) { return '<option value="' + esc(v) + '"' + (v === val ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
-}
-
-function renderActivities() {
-  const cfg = DAILY_CFG || DAILY_DEFAULT;
-  document.getElementById('actList').innerHTML = ACTS.map(function (a, i) {
-    const subs = cfg.subMap[a.klasifikasi] || [];
-    const wajibTiket = /maintenance/i.test(a.klasifikasi);
-    const chips = cfg.personil.map(function (p) {
-      const on = a.personil.indexOf(p) > -1;
-      return '<button type="button" class="chip' + (on ? ' on' : '') + '" onclick="togglePersonil(' + i + ',\'' + esc(p) + '\')">' + esc(p) + '</button>';
-    }).join('');
-    return '<div class="act">' +
-      '<div class="ahead"><b>Activity ' + (i + 1) + '</b>' +
-      (ACTS.length > 1 ? '<button type="button" class="xbtn" title="Hapus" onclick="hapusActivity(' + i + ')">×</button>' : '') + '</div>' +
-      '<div class="fields">' +
-        '<div><label>Tanggal <i>*</i></label><input type="date" required value="' + esc(a.tanggal) + '" onchange="ACTS[' + i + '].tanggal=this.value"></div>' +
-        '<div><label>Layanan <i>*</i></label><select required onchange="ACTS[' + i + '].layanan=this.value">' + opsi(cfg.layanan, a.layanan) + '</select></div>' +
-        '<div><label>Jam Start <i>*</i></label><input type="text" required placeholder="09:30" value="' + esc(a.start) + '" oninput="ACTS[' + i + '].start=this.value.replace(/\\./g,\':\')" onblur="this.value=rapikanJam(this.value);ACTS[' + i + '].start=this.value"></div>' +
-        '<div><label>Jam End <i>*</i></label><input type="text" required placeholder="12:00" value="' + esc(a.end) + '" oninput="ACTS[' + i + '].end=this.value.replace(/\\./g,\':\')" onblur="this.value=rapikanJam(this.value);ACTS[' + i + '].end=this.value"></div>' +
-        '<div><label>No Tiket' + (wajibTiket ? ' <i>*</i>' : ' (opsional)') + '</label>' +
-          '<input type="text" placeholder="INC-..."' + (wajibTiket ? ' required' : '') + ' value="' + esc(a.noTiket) + '" oninput="ACTS[' + i + '].noTiket=this.value"></div>' +
-        '<div><label>Tim / Vendor</label><select onchange="ACTS[' + i + '].tim=this.value">' + opsi(cfg.vendor, a.tim, '— Pilih Tim —') + '</select></div>' +
-        '<div class="full"><label>Nama Site / Pelanggan <i>*</i></label><input type="text" required value="' + esc(a.namaSite) + '" oninput="ACTS[' + i + '].namaSite=this.value" onblur="if(this.value.trim()){this.value=kapitalKata(this.value);ACTS[' + i + '].namaSite=this.value}"></div>' +
-        '<div><label>Case Klasifikasi <i>*</i></label><select required onchange="ubahKlasifikasi(' + i + ',this.value)">' + opsi(cfg.klasifikasi, a.klasifikasi) + '</select></div>' +
-        '<div><label>Sub Klasifikasi</label><select onchange="ACTS[' + i + '].subKlasifikasi=this.value">' + opsi(subs, a.subKlasifikasi, subs.length ? '— Pilih —' : '— Tidak ada —') + '</select></div>' +
-        '<div class="full"><label>Problem</label><textarea placeholder="Uraian kendala (opsional)" oninput="ACTS[' + i + '].problem=this.value">' + esc(a.problem) + '</textarea></div>' +
-        '<div class="full"><label>Action <i>*</i></label><textarea required placeholder="Tindakan yang dilakukan" oninput="ACTS[' + i + '].action=this.value">' + esc(a.action) + '</textarea></div>' +
-        '<div><label>Status <i>*</i></label><select required onchange="ACTS[' + i + '].status=this.value">' + opsi(cfg.status, a.status) + '</select></div>' +
-        '<div class="full"><label>Personil Lapangan</label><div class="chips">' + chips + '</div></div>' +
-      '</div></div>';
-  }).join('');
-  document.getElementById('addActBtn').classList.toggle('hide', ACTS.length >= 3);
-  document.getElementById('dCount').textContent = ACTS.length + ' Activity';
-}
-
-function ubahKlasifikasi(i, v) { ACTS[i].klasifikasi = v; ACTS[i].subKlasifikasi = ''; renderActivities(); }
-function togglePersonil(i, nama) {
-  const list = ACTS[i].personil, k = list.indexOf(nama);
-  if (k > -1) list.splice(k, 1); else list.push(nama);
-  renderActivities();
-}
-
-function kirimDailyForm(e) {
-  e.preventDefault();
-  ACTS.forEach(function (a) {
-    a.namaSite = kapitalKata(a.namaSite);
-    a.start = rapikanJam(a.start);
-    a.end = rapikanJam(a.end);
-    if (!a.tim) a.tim = defaultTimValue(DAILY_CFG);
-  });
-  tampilModal(true, 'Mengirim Daily Report...', 'Menyimpan ' + ACTS.length + ' activity ke Google Sheet.');
-  document.getElementById('dailySubmitBtn').disabled = true;
-  call.withSuccessHandler(function (res) {
-    document.getElementById('dailySubmitBtn').disabled = false;
-    tampilModal(false, 'Daily Report Terkirim', res.jumlah + ' activity berhasil dicatat ke sheet Area Auto.',
-      '<button type="button" class="btn hi" onclick="tutupModal();bukaDaily()">Input Daily Lagi</button>' +
-      '<button type="button" class="btn-sm" style="justify-content:center" onclick="tutupModal();keMenu()">Kembali ke Menu</button>');
-  }).withFailureHandler(function (err) {
-    document.getElementById('dailySubmitBtn').disabled = false;
-    tutupModal();
-    if (String(err && err.message || err).indexOf('SESI_HABIS') >= 0) { sesiHabis(); return; }
-    tampilModal(false, 'Gagal Mengirim', esc(err && err.message ? err.message : String(err)),
-      '<button type="button" class="btn" onclick="tutupModal()">Tutup</button>');
-  }).kirimDaily(TIKET, { activities: ACTS });
 }
 
 function tampilModal(spin, judul, teks, actsHtml) {
