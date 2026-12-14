@@ -114,6 +114,18 @@
   [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7;cursor:pointer}
   [data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator{filter:none;opacity:.75;cursor:pointer}
 
+  /* LOOKUP MASTER PELANGGAN */
+  .lu-wrap{position:relative}
+  .lu-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:25;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:230px;overflow-y:auto}
+  .lu-item{padding:10px 12px;border-top:1px solid var(--line);cursor:pointer;text-align:left;width:100%;background:transparent;font-family:inherit;display:block;color:var(--ink)}
+  .lu-item:first-child{border-top:none}
+  .lu-item:hover{background:var(--soft)}
+  .lu-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .lu-name{font-weight:600;font-size:13px;color:var(--ink)}
+  .lu-src{font-size:10px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);border:1px solid rgba(255,90,0,.35);color:var(--accent);white-space:nowrap}
+  .lu-sub{font-size:11px;color:var(--mut);margin-top:3px;line-height:1.4}
+  .lu-bar{margin-top:7px;padding:7px 11px;border-radius:10px;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.3);font-size:11px;color:var(--ok);display:flex;align-items:center;justify-content:space-between;gap:8px}
+
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:13px 'Inter',sans-serif;cursor:pointer;user-select:none}
   .chip:hover{border-color:var(--accent)}
@@ -121,10 +133,13 @@
 
   .act{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card2);margin-top:14px;min-width:0}
   .act:first-of-type{margin-top:6px}
-  .act .ahead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .act .ahead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
   .act .ahead b{font-size:14px;letter-spacing:-.01em}
+  .act .aacts{display:flex;align-items:center;gap:6px}
   textarea{resize:vertical;min-height:70px}
 
+  .dup-btn{padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;font:500 11px 'Inter',sans-serif}
+  .dup-btn:hover{border-color:var(--accent);color:var(--accent)}
   .xbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;font-size:14px;line-height:1}
   .xbtn:hover{color:#ef4444;border-color:#ef4444}
   .btn-sm{padding:8px 13px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 12px 'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -224,7 +239,7 @@
     </div>
     <div>
       <h1>Daily Report</h1>
-      <div style="color:var(--mut);font-size:13px">Dicatat ke Google Sheet Daily TS AREA AUTO 2026 (maksimal 3 activity per kirim)</div>
+      <div style="color:var(--mut);font-size:13px">Dicatat ke Google Sheet Daily TS AREA AUTO 2026 (maksimal 10 activity per kirim)</div>
     </div>
   </div>
 
@@ -252,8 +267,8 @@
         <div class="eng-div"></div>
         <div class="eng-meta">
           <div class="eng-row"><span>Target Sheet:</span><b>Area Auto 2026</b></div>
+          <div class="eng-row"><span>Batas Kirim:</span><b>Maks. 10 Activity</b></div>
           <div class="eng-row"><span>Penyimpanan Draft:</span><b>Otomatis di Browser</b></div>
-          <div class="eng-row"><span>Format Output:</span><b>Google Sheet Row</b></div>
         </div>
         <button type="submit" class="eng-btn" id="dailySubmitBtn">Kirim Daily Report →</button>
       </div>
@@ -277,9 +292,10 @@
 </div>
 
 <script>
-// URL Web App Apps Script (/exec) — sama persis dengan index.html
-const API_URL = 'https://script.google.com/macros/s/AKfycbz8aJ-K33V__m3vC6z-qT3sV1-5b_Y7F8P-z3N0x_A2c_D5e_G8h_J1k_L4m/exec';
+// GANTI DENGAN URL WEB APP (/exec) ASLI DARI index.html KAMU:
+const API_URL = 'PASTE_URL_EXEC_KAMU_DI_SINI';
 const DRAFT_KEY = 'draftDailyBA';
+const MAX_ACT = 10;
 
 // ---------- Tema Dark / Light Mode ----------
 function sinkronIkonTema() {
@@ -300,7 +316,10 @@ sinkronIkonTema();
 const call = (function () {
   if (window.google && google.script && google.script.run) return google.script.run;
   const run = function (ok, fail, fn, args) {
-    if (!API_URL) { fail && fail(new Error('API_URL belum diisi di daily.html')); return; }
+    if (!API_URL || API_URL.indexOf('PASTE_URL') === 0) {
+      fail && fail(new Error('API_URL di daily.html belum diisi URL /exec asli dari index.html'));
+      return;
+    }
     fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ fn: fn, args: args }) })
       .then(function (r) { return r.json(); })
@@ -395,6 +414,88 @@ function esc(s) {
   });
 }
 
+// ---------- Lookup Master Pelanggan (3 Sheet) ----------
+let MASTER_LIST = null, MASTER_LOADING = false;
+
+function muatMasterPelanggan() {
+  if (MASTER_LIST !== null || MASTER_LOADING || !TIKET) return;
+  MASTER_LOADING = true;
+  call.withSuccessHandler(function (list) {
+    MASTER_LIST = Array.isArray(list) ? list : [];
+    MASTER_LOADING = false;
+  }).withFailureHandler(function () {
+    MASTER_LOADING = false;
+  }).getMasterPelanggan(TIKET);
+}
+
+function onInputSiteDaily(i, val) {
+  ACTS[i].namaSite = val;
+  ACTS[i].masterSumber = '';
+  simpanDraft();
+
+  const listEl = document.getElementById('luList_' + i);
+  const barEl = document.getElementById('luBar_' + i);
+  if (!listEl) return;
+
+  const q = String(val || '').trim();
+  if (q.length < 4) {
+    listEl.classList.add('hide');
+    if (barEl) barEl.classList.add('hide');
+    return;
+  }
+
+  if (MASTER_LIST === null) {
+    muatMasterPelanggan();
+    return;
+  }
+
+  const ql = q.toLowerCase();
+  const matches = MASTER_LIST.filter(function (item) {
+    return item.nama.toLowerCase().indexOf(ql) >= 0;
+  }).slice(0, 8);
+
+  if (!matches.length) {
+    listEl.classList.add('hide');
+    if (barEl) barEl.classList.add('hide');
+    return;
+  }
+
+  window['_luDaily_' + i] = matches;
+  listEl.innerHTML = matches.map(function (m, idx) {
+    const infoAlamat = m.alamat ? kapitalKata(m.alamat) : 'Alamat kosong';
+    return '<button type="button" class="lu-item" onclick="pilihMasterDaily(' + i + ',' + idx + ')">' +
+      '<div class="lu-top"><span class="lu-name">' + esc(kapitalKata(m.nama)) + '</span><span class="lu-src">' + esc(m.sumber) + '</span></div>' +
+      '<div class="lu-sub">' + esc(infoAlamat) + '</div>' +
+    '</button>';
+  }).join('');
+  listEl.classList.remove('hide');
+}
+
+function pilihMasterDaily(i, idx) {
+  const list = window['_luDaily_' + i];
+  const item = list && list[idx];
+  if (!item) return;
+  const namaRapi = kapitalKata(item.nama);
+  ACTS[i].namaSite = namaRapi;
+  ACTS[i].masterSumber = item.sumber || '';
+  const inp = document.getElementById('siteInp_' + i);
+  if (inp) inp.value = namaRapi;
+  const listEl = document.getElementById('luList_' + i);
+  if (listEl) listEl.classList.add('hide');
+  const barEl = document.getElementById('luBar_' + i);
+  if (barEl) {
+    barEl.innerHTML = '<span>✓ Terhubung Master <b>[' + esc(item.sumber) + ']</b></span>';
+    barEl.classList.remove('hide');
+  }
+  simpanDraft();
+}
+
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('.lu-wrap')) {
+    document.querySelectorAll('.lu-list').forEach(function (el) { el.classList.add('hide'); });
+  }
+});
+
 // ---------- Konfigurasi & Auto-Save Draft ----------
 const DAILY_DEFAULT = {
   layanan: ['B2B', 'Retail', 'Infra'],
@@ -422,6 +523,7 @@ function buatActivityKosong(prev) {
     end: '',
     noTiket: '',
     namaSite: '',
+    masterSumber: '',
     klasifikasi: '',
     subKlasifikasi: '',
     problem: '',
@@ -457,13 +559,14 @@ function muatDraft() {
     if (!raw) return false;
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.acts) && parsed.acts.length) {
-      ACTS = parsed.acts.slice(0, 3).map(function (a) {
+      ACTS = parsed.acts.slice(0, MAX_ACT).map(function (a) {
         return {
           tanggal: a.tanggal || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Makassar' }),
           start: a.start || '',
           end: a.end || '',
           noTiket: a.noTiket || '',
           namaSite: a.namaSite || '',
+          masterSumber: a.masterSumber || '',
           klasifikasi: a.klasifikasi || '',
           subKlasifikasi: a.subKlasifikasi || '',
           problem: a.problem || '',
@@ -497,7 +600,6 @@ function resetDraftManual() {
   renderActivities();
 }
 
-// Simpan otomatis ketika user pindah ke WhatsApp / aplikasi lain atau menutup tab
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden') simpanDraft();
 });
@@ -523,8 +625,9 @@ function renderActivities() {
       return '<button type="button" class="chip' + (on ? ' on' : '') + '" onclick="togglePersonil(' + i + ',\'' + esc(p) + '\')">' + esc(p) + '</button>';
     }).join('');
     return '<div class="act">' +
-      '<div class="ahead"><b>Activity ' + (i + 1) + '</b>' +
-      (ACTS.length > 1 ? '<button type="button" class="xbtn" title="Hapus" onclick="hapusActivity(' + i + ')">×</button>' : '') + '</div>' +
+      '<div class="ahead"><b>Activity ' + (i + 1) + '</b><div class="aacts">' +
+      (ACTS.length < MAX_ACT ? '<button type="button" class="dup-btn" title="Duplikat activity ini" onclick="duplikatActivity(' + i + ')">Duplikat</button>' : '') +
+      (ACTS.length > 1 ? '<button type="button" class="xbtn" title="Hapus" onclick="hapusActivity(' + i + ')">×</button>' : '') + '</div></div>' +
       '<div class="fields">' +
         '<div><label>Tanggal <i>*</i></label><input type="date" required value="' + esc(a.tanggal) + '" onchange="ACTS[' + i + '].tanggal=this.value;simpanDraft()"></div>' +
         '<div><label>Layanan <i>*</i></label><select required onchange="ACTS[' + i + '].layanan=this.value;simpanDraft()">' + opsi(cfg.layanan, a.layanan) + '</select></div>' +
@@ -533,7 +636,15 @@ function renderActivities() {
         '<div><label>No Tiket' + (wajibTiket ? ' <i>*</i>' : ' (opsional)') + '</label>' +
           '<input type="text" placeholder="TT-..."' + (wajibTiket ? ' required' : '') + ' value="' + esc(a.noTiket) + '" oninput="ACTS[' + i + '].noTiket=this.value;simpanDraft()"></div>' +
         '<div><label>Tim / Vendor</label><select onchange="ACTS[' + i + '].tim=this.value;simpanDraft()">' + opsi(cfg.vendor, a.tim, '— Pilih Tim —') + '</select></div>' +
-        '<div class="full"><label>Nama Site / Pelanggan <i>*</i></label><input type="text" required value="' + esc(a.namaSite) + '" oninput="ACTS[' + i + '].namaSite=this.value;simpanDraft()" onblur="if(this.value.trim()){this.value=kapitalKata(this.value);ACTS[' + i + '].namaSite=this.value;simpanDraft()}"></div>' +
+        '<div class="full"><label>Nama Site / Pelanggan <i>*</i></label>' +
+          '<div class="lu-wrap">' +
+            '<input type="text" id="siteInp_' + i + '" required autocomplete="off" placeholder="Ketik min. 4 huruf untuk cek master pelanggan..." value="' + esc(a.namaSite) + '" oninput="onInputSiteDaily(' + i + ',this.value)" onfocus="onInputSiteDaily(' + i + ',this.value)" onblur="if(this.value.trim()){this.value=kapitalKata(this.value);ACTS[' + i + '].namaSite=this.value;simpanDraft()}">' +
+            '<div class="lu-list hide" id="luList_' + i + '"></div>' +
+          '</div>' +
+          '<div class="lu-bar' + (a.masterSumber ? '' : ' hide') + '" id="luBar_' + i + '">' +
+            (a.masterSumber ? ('<span>✓ Terhubung Master <b>[' + esc(a.masterSumber) + ']</b></span>') : '') +
+          '</div>' +
+        '</div>' +
         '<div><label>Case Klasifikasi <i>*</i></label><select required onchange="ubahKlasifikasi(' + i + ',this.value)">' + opsi(cfg.klasifikasi, a.klasifikasi) + '</select></div>' +
         '<div><label>Sub Klasifikasi</label><select onchange="ACTS[' + i + '].subKlasifikasi=this.value;simpanDraft()">' + opsi(subs, a.subKlasifikasi, subs.length ? '— Pilih —' : '— Tidak ada —') + '</select></div>' +
         '<div class="full"><label>Problem</label><textarea placeholder="Uraian kendala (opsional)" oninput="ACTS[' + i + '].problem=this.value;simpanDraft()">' + esc(a.problem) + '</textarea></div>' +
@@ -542,14 +653,25 @@ function renderActivities() {
         '<div class="full"><label>Personil Lapangan</label><div class="chips">' + chips + '</div></div>' +
       '</div></div>';
   }).join('');
-  document.getElementById('addActBtn').classList.toggle('hide', ACTS.length >= 3);
+  document.getElementById('addActBtn').classList.toggle('hide', ACTS.length >= MAX_ACT);
   document.getElementById('dCount').textContent = ACTS.length + ' Activity';
 }
 
 function tambahActivity() {
-  if (ACTS.length >= 3) return;
+  if (ACTS.length >= MAX_ACT) return;
   const prev = ACTS[ACTS.length - 1] || null;
   ACTS.push(buatActivityKosong(prev));
+  simpanDraft();
+  renderActivities();
+}
+
+function duplikatActivity(i) {
+  if (ACTS.length >= MAX_ACT) return;
+  const src = ACTS[i];
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.start = '';
+  copy.end = '';
+  ACTS.splice(i + 1, 0, copy);
   simpanDraft();
   renderActivities();
 }
@@ -622,6 +744,7 @@ if (!muatDraft()) {
 renderActivities();
 
 if (TIKET) {
+  muatMasterPelanggan();
   call.withSuccessHandler(function (c) {
     DAILY_CFG = {
       layanan: c.layanan.length ? c.layanan : DAILY_DEFAULT.layanan,
