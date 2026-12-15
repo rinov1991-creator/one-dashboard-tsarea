@@ -16,6 +16,7 @@
     }
   })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.1/gsap.min.js" defer></script>
 <style>
   :root,
   [data-theme="dark"]{
@@ -62,8 +63,10 @@
   .hide{display:none!important}
 
   /* NAVBAR */
-  .nav{position:sticky;top:0;z-index:30;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);width:100%}
-  .nav .in{max-width:1320px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:12px;min-height:62px}
+  .nav{position:sticky;top:0;z-index:35;background:var(--nav-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);width:100%}
+  .nav .in{max-width:1540px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:12px;min-height:62px}
+  .menu-toggle{width:36px;height:36px;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:0 0 36px;transition:border-color .15s,color .15s}
+  .menu-toggle:hover{border-color:var(--accent);color:var(--accent)}
   .brand-box{display:flex;align-items:center;gap:12px;flex:0 0 auto;cursor:pointer;user-select:none;text-decoration:none}
   .logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;letter-spacing:-.02em;flex:0 0 36px}
   .brand-wrap{display:flex;flex-direction:column;justify-content:center;flex:0 0 auto}
@@ -88,9 +91,40 @@
   .out-btn{height:36px;padding:0 13px;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font:500 12px 'Inter',sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto}
   .out-btn:hover{border-color:var(--accent);color:var(--accent)}
 
+  /* APP SHELL & SIDEBAR NAVIGATION */
+  .app-shell{display:flex;align-items:flex-start;max-width:1540px;margin:0 auto;width:100%;min-height:calc(100vh - 62px)}
+  .sidebar{width:244px;flex:0 0 244px;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto;background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;transition:width .2s ease,flex-basis .2s ease;z-index:32}
+  .sidebar::-webkit-scrollbar{width:4px}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .snav-group{margin-bottom:14px}
+  .snav-lbl{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding:0 10px;margin-bottom:6px;white-space:nowrap;overflow:hidden}
+  .snav-item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;border:1px solid transparent;background:transparent;color:var(--ink2);font:500 13px 'Inter',sans-serif;cursor:pointer;text-align:left;text-decoration:none;transition:background .14s,color .14s,border-color .14s;margin-bottom:3px;position:relative}
+  .snav-item:hover{background:var(--soft);color:var(--ink)}
+  .snav-item.active{background:var(--accent-soft);border-color:rgba(255,90,0,.35);color:var(--accent);font-weight:600}
+  .snav-item.disabled{opacity:.52;cursor:default}
+  .snav-item.disabled:hover{background:transparent;color:var(--ink2)}
+  .snav-ico{width:26px;height:26px;border-radius:8px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;flex:0 0 26px;color:var(--icol,var(--mut))}
+  [data-theme="light"] .snav-ico{background:#18181d;border-color:#18181d}
+  .snav-item.active .snav-ico{border-color:rgba(255,90,0,.45)}
+  .snav-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .snav-badge{font:700 9px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--mut);flex:none}
+  .snav-foot{padding:10px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:11px;color:var(--mut);line-height:1.45}
+  .snav-foot b{color:var(--ink);display:block;font-size:11.5px;margin-bottom:2px}
+  .side-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+  .side-backdrop.show{opacity:1;pointer-events:auto}
+
+  @media (min-width:1181px){
+    body.sb-collapsed .sidebar{width:68px;flex-basis:68px;padding:16px 10px}
+    body.sb-collapsed .snav-lbl,
+    body.sb-collapsed .snav-txt,
+    body.sb-collapsed .snav-badge,
+    body.sb-collapsed .snav-foot{display:none}
+    body.sb-collapsed .snav-item{justify-content:center;padding:9px 0}
+  }
+
   /* LAYOUT */
-  .wrap{max-width:1320px;width:100%;margin:auto;padding:28px 24px 64px}
-  .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+  .wrap{flex:1 1 auto;min-width:0;max-width:1296px;margin:0 auto;padding:26px 24px 64px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
   .back{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 15px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:16px;text-decoration:none}
   .back:hover{border-color:var(--accent);color:var(--accent)}
   .fhead{display:flex;align-items:center;gap:14px;margin-bottom:20px}
@@ -174,7 +208,7 @@
   .btn-sm.danger:hover{border-color:var(--err);color:var(--err)}
   .act-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
 
-  /* SIDEBAR */
+  /* SIDEBAR ENGINE */
   .side{position:sticky;top:76px;display:flex;flex-direction:column;gap:16px;min-width:0}
   .eng-card{background:var(--accent);color:#111113;border-radius:18px;padding:22px;box-shadow:0 16px 36px rgba(255,90,0,.18)}
   .eng-top{display:flex;align-items:center;justify-content:space-between;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
@@ -205,6 +239,10 @@
   .modal p{margin:0 0 18px;color:var(--mut);font-size:13px;word-break:break-word;white-space:pre-line}
   .modal .acts{display:flex;flex-direction:column;gap:8px}
 
+  @media (max-width:1180px){
+    .sidebar{position:fixed;left:0;top:0;bottom:0;height:100vh;width:265px;flex:none;z-index:45;transform:translateX(-105%);transition:transform .24s cubic-bezier(.22,1,.36,1);box-shadow:var(--modal-shadow)}
+    .sidebar.open{transform:translateX(0)}
+  }
   @media (max-width:1024px){
     .grid{grid-template-columns:minmax(0,1fr)}
     .side{position:static}
@@ -218,11 +256,11 @@
     .nav .in{padding:10px 14px;gap:8px;min-height:56px}
     .wrap{padding:20px 16px 56px}
     .brand-box{gap:8px}
+    .menu-toggle,.theme-btn{width:32px;height:32px;flex-basis:32px}
     .logo{width:32px;height:32px;flex-basis:32px;font-size:13px;border-radius:9px}
     .brand{font-size:13px}
     .nav-actions{gap:6px}
     .pill{height:32px;padding:0 9px;font-size:11px;gap:5px}
-    .theme-btn{width:32px;height:32px;flex-basis:32px}
     .out-btn{height:32px;padding:0 10px;font-size:11px}
     .usr-box{padding-left:0;gap:0}
     .sub,.usr-meta,.avatar,.fops{display:none}
@@ -234,7 +272,11 @@
 
 <header class="nav">
   <div class="in">
-    <a class="brand-box" href="index.html">
+    <button type="button" class="menu-toggle" id="sideToggleBtn" title="Buka / Tutup Menu Samping" onclick="toggleSidebar()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <a class="brand-box" href="index.html" onclick="simpanDraft()">
       <div class="logo">TA</div>
       <div class="brand-wrap">
         <div class="brand-row"><span class="brand">TS AREA</span><span class="fops mono">FIELD OPS</span></div>
@@ -261,66 +303,79 @@
   </div>
 </header>
 
-<main class="wrap">
-  <a class="back" href="index.html">← Semua Jenis Report</a>
-  <div class="fhead">
-    <div class="swatch">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-    </div>
-    <div>
-      <h1>Daily Report</h1>
-      <div style="color:var(--mut);font-size:13px">Dicatat ke Google Sheet Daily TS AREA AUTO 2026 (maksimal 10 activity per kirim)</div>
-    </div>
-  </div>
+<div class="side-backdrop" id="sideBackdrop" onclick="tutupDrawer()"></div>
 
-  <aside class="warn-box">
-    <div class="warn-ico">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-    </div>
-    <div>
-      <h3>Perhatikan Ini Sebelum Diisi</h3>
-      <p>Catat <span class="hl-pill">SEMUA</span> aktivitas seharian tanpa kecuali! Mulai dari jam masuk kantor <span class="hl-warn">(09.30)</span>, jam istirahat, sampai jam pulang. Waktu kosong atau jam "gabut" pun <span class="hl-err">WAJIB</span> diisi. <u>Jangan ada waktu yang bolong!</u></p>
-      <p>Bisa lapor lebih dari 1 activity sekaligus (maksimal 10) memakai tombol <b>"+ Tambah Activity"</b> di bawah.</p>
+<div class="app-shell">
+  <!-- SIDE NAVIGATION -->
+  <aside class="sidebar" id="sidebar">
+    <div id="sideNavList"></div>
+    <div class="snav-foot">
+      <b>Draft Otomatis Aktif</b>
+      Pindah halaman lewat menu ini tidak akan menghapus ketikanmu.
     </div>
   </aside>
 
-  <form id="dailyForm" class="grid" onsubmit="kirimDailyForm(event)">
-    <div class="card">
-      <div class="btitle">
-        <h3>Daftar Activity</h3>
-        <span class="draft-pill" id="draftBadge"><span class="dot"></span><span id="draftTxt">Draft otomatis aktif</span></span>
+  <main class="wrap">
+    <a class="back" href="index.html" onclick="simpanDraft()">← Semua Jenis Report</a>
+    <div class="fhead">
+      <div class="swatch">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       </div>
-      <div id="actList"></div>
-      <div class="act-bar">
-        <button type="button" class="btn-sm" id="addActBtn" onclick="tambahActivity()">+ Tambah Activity</button>
-        <button type="button" class="btn-sm danger" onclick="resetDraftManual()">Reset / Kosongkan Form</button>
+      <div>
+        <h1>Daily Report</h1>
+        <div style="color:var(--mut);font-size:13px">Dicatat ke Google Sheet Daily TS AREA AUTO 2026 (maksimal 10 activity per kirim)</div>
       </div>
     </div>
 
-    <aside class="side">
-      <div class="eng-card">
-        <div class="eng-top">
-          <span>DAILY LOG ENGINE</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        </div>
-        <h2 id="dCount">1 Activity</h2>
-        <p class="eng-sub">Isi lengkap tanpa jam bolong sebelum kirim</p>
-        <div class="eng-div"></div>
-        <div class="eng-meta">
-          <div class="eng-row"><span>Target Sheet:</span><b>Area Auto 2026</b></div>
-          <div class="eng-row"><span>Batas Kirim:</span><b>Maks. 10 Activity</b></div>
-          <div class="eng-row"><span>Sinkron Dropdown:</span><b id="cfgStatus">Tab Config</b></div>
-        </div>
-        <button type="submit" class="eng-btn" id="dailySubmitBtn">Kirim Daily Report →</button>
+    <aside class="warn-box">
+      <div class="warn-ico">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       </div>
-
-      <div class="note-card">
-        <b>Aman Saat Pindah Aplikasi</b>
-        Semua ketikan dan pilihan disimpan otomatis di browser perangkat ini. Jika kamu berpindah ke WhatsApp atau aplikasi lain lalu kembali, isian tidak akan hilang sampai laporan dikirim.
+      <div>
+        <h3>Perhatikan Ini Sebelum Diisi</h3>
+        <p>Catat <span class="hl-pill">SEMUA</span> aktivitas seharian tanpa kecuali! Mulai dari jam masuk kantor <span class="hl-warn">(09.30)</span>, jam istirahat, sampai jam pulang. Waktu kosong atau jam "gabut" pun <span class="hl-err">WAJIB</span> diisi. <u>Jangan ada waktu yang bolong!</u></p>
+        <p>Bisa lapor lebih dari 1 activity sekaligus (maksimal 10) memakai tombol <b>"+ Tambah Activity"</b> di bawah.</p>
       </div>
     </aside>
-  </form>
-</main>
+
+    <form id="dailyForm" class="grid" onsubmit="kirimDailyForm(event)">
+      <div class="card">
+        <div class="btitle">
+          <h3>Daftar Activity</h3>
+          <span class="draft-pill" id="draftBadge"><span class="dot"></span><span id="draftTxt">Draft otomatis aktif</span></span>
+        </div>
+        <div id="actList"></div>
+        <div class="act-bar">
+          <button type="button" class="btn-sm" id="addActBtn" onclick="tambahActivity()">+ Tambah Activity</button>
+          <button type="button" class="btn-sm danger" onclick="resetDraftManual()">Reset / Kosongkan Form</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="eng-card">
+          <div class="eng-top">
+            <span>DAILY LOG ENGINE</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h2 id="dCount">1 Activity</h2>
+          <p class="eng-sub">Isi lengkap tanpa jam bolong sebelum kirim</p>
+          <div class="eng-div"></div>
+          <div class="eng-meta">
+            <div class="eng-row"><span>Target Sheet:</span><b>Area Auto 2026</b></div>
+            <div class="eng-row"><span>Batas Kirim:</span><b>Maks. 10 Activity</b></div>
+            <div class="eng-row"><span>Sinkron Dropdown:</span><b id="cfgStatus">Tab Config</b></div>
+          </div>
+          <button type="submit" class="eng-btn" id="dailySubmitBtn">Kirim Daily Report →</button>
+        </div>
+
+        <div class="note-card">
+          <b>Aman Saat Pindah Aplikasi</b>
+          Semua ketikan dan pilihan disimpan otomatis di browser perangkat ini. Jika kamu berpindah ke WhatsApp atau aplikasi lain lalu kembali, isian tidak akan hilang sampai laporan dikirim.
+        </div>
+      </aside>
+    </form>
+  </main>
+</div>
 
 <!-- MODAL PROSES & HASIL -->
 <div class="ov hide" id="ov">
@@ -333,12 +388,11 @@
 </div>
 
 <script>
-// TEMPEL URL WEB APP (/exec) ASLI DARI index.html DI SINI:
 const API_URL = 'https://script.google.com/macros/s/AKfycbxtLszlcOX-SbXlCBUsXlyNmftOANn8PvUuyZ-aeimX_48VbHrlPZ7SpWzck3q11OiIXQ/exec';
 const DRAFT_KEY = 'draftDailyBA';
 const MAX_ACTIVITY = 10;
 
-// ---------- Tema Dark / Light Mode (Sinkron dengan index.html) ----------
+// ---------- Tema Dark / Light Mode ----------
 function sinkronIkonTema() {
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   document.getElementById('icoSun').classList.toggle('hide', isLight);
@@ -351,15 +405,87 @@ function toggleTema() {
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem('temaBA', next);
   sinkronIkonTema();
+  if (window.gsap) gsap.fromTo('#themeBtn', { scale: 0.88 }, { scale: 1, duration: 0.22, ease: 'back.out(2)' });
 }
 sinkronIkonTema();
+
+// ---------- Side Navigation Responsif ----------
+const SIDE_REPORTS = [
+  { id: 'maintenance', nama: 'Maintenance', warna: '#ff7a4d', ico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>' },
+  { id: 'preventive', nama: 'Preventive', warna: '#c9c4ff', ico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' },
+  { id: 'instalasi', nama: 'Instalasi', warna: '#f0c4e0', ico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6"/><path d="M8 8h8v5a4 4 0 0 1-8 0V8z"/><path d="M12 17v5"/></svg>' },
+  { id: 'beliputus', nama: 'Instalasi Beli Putus', warna: '#f3ee6b', ico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>' },
+  { id: 'relokasi', nama: 'Relokasi', warna: '#a9c4e8', ico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>' },
+  { id: 'dismantle', nama: 'Dismantle', warna: '#b8826e', ico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' },
+  { id: 'visit', nama: 'Visit', warna: '#6aa88e', ico: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' }
+];
+
+function initSidebarState() {
+  if (window.innerWidth > 1180 && localStorage.getItem('sbCollapsed') === '1') {
+    document.body.classList.add('sb-collapsed');
+  }
+}
+initSidebarState();
+
+function toggleSidebar() {
+  if (window.innerWidth <= 1180) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sideBackdrop');
+    const willOpen = !sb.classList.contains('open');
+    sb.classList.toggle('open', willOpen);
+    bd.classList.toggle('show', willOpen);
+  } else {
+    document.body.classList.toggle('sb-collapsed');
+    localStorage.setItem('sbCollapsed', document.body.classList.contains('sb-collapsed') ? '1' : '0');
+  }
+}
+
+function tutupDrawer() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sideBackdrop').classList.remove('show');
+}
+
+function renderSideNav() {
+  const dashIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>';
+  const dailyIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+  const soonIco = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+
+  let html = '<div class="snav-group"><div class="snav-lbl">Utama</div>' +
+    '<a class="snav-item" title="Dashboard & Ringkasan" href="index.html" onclick="simpanDraft()">' +
+      '<span class="snav-ico" style="--icol:#ff5a00">' + dashIco + '</span><span class="snav-txt">Dashboard &amp; Log</span>' +
+    '</a>' +
+    '<button type="button" class="snav-item active" title="Daily Report" onclick="tutupDrawer();window.scrollTo({top:0,behavior:\'smooth\'})">' +
+      '<span class="snav-ico" style="--icol:#e8f84a">' + dailyIco + '</span><span class="snav-txt">Daily Report</span>' +
+    '</button></div>';
+
+  html += '<div class="snav-group"><div class="snav-lbl">Berita Acara FO</div>' +
+    SIDE_REPORTS.map(function (r) {
+      return '<a class="snav-item" title="' + esc(r.nama) + '" href="index.html?jenis=' + encodeURIComponent(r.id) + '" onclick="simpanDraft()">' +
+        '<span class="snav-ico" style="--icol:' + esc(r.warna) + '">' + r.ico + '</span>' +
+        '<span class="snav-txt">' + esc(r.nama) + '</span>' +
+      '</a>';
+    }).join('') +
+  '</div>';
+
+  html += '<div class="snav-group"><div class="snav-lbl">Segera Hadir</div>' +
+    '<div class="snav-item disabled" title="Patroli FO (Segera)"><span class="snav-ico">' + soonIco + '</span><span class="snav-txt">Patroli FO</span><span class="snav-badge">SEGERA</span></div>' +
+  '</div>';
+
+  document.getElementById('sideNavList').innerHTML = html;
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.getElementById('sidebar').classList.contains('open')) {
+    tutupDrawer();
+  }
+});
 
 // ---------- Bridge Apps Script ----------
 const call = (function () {
   if (window.google && google.script && google.script.run) return google.script.run;
   const run = function (ok, fail, fn, args) {
-    if (!API_URL || API_URL.indexOf('PASTE_URL') === 0) {
-      fail && fail(new Error('API_URL di daily.html belum diisi URL /exec asli dari index.html'));
+    if (!API_URL) {
+      fail && fail(new Error('API_URL di daily.html belum diisi'));
       return;
     }
     fetch(API_URL, {
@@ -474,7 +600,6 @@ let CONFIG = {
   }
 };
 
-// ---------- Util Existing ----------
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -578,7 +703,7 @@ document.addEventListener('click', function (e) {
   }
 });
 
-// ---------- Auto-Save Draft (Aman Saat Pindah Aplikasi) ----------
+// ---------- Auto-Save Draft ----------
 let ACTS = [];
 
 function buatActivityKosong(prev) {
@@ -657,7 +782,7 @@ function resetDraftManual() {
   if (!confirm('Kosongkan semua isian dan hapus draft yang tersimpan?')) return;
   hapusDraft();
   ACTS = [buatActivityKosong(null)];
-  renderActivities();
+  renderActivities(0);
 }
 
 document.addEventListener('visibilitychange', function () {
@@ -666,8 +791,8 @@ document.addEventListener('visibilitychange', function () {
 window.addEventListener('pagehide', simpanDraft);
 window.addEventListener('beforeunload', simpanDraft);
 
-// ---------- Render Blok Activity (Isi & Penulisan Waktu 100% Existing) ----------
-function renderActivities() {
+// ---------- Render Blok Activity ----------
+function renderActivities(animIdx) {
   document.getElementById('actList').innerHTML = ACTS.map(function (a, i) {
     const m = isMaintenance(a.klasifikasi);
     const subs = a.klasifikasi ? (CONFIG.subMap[a.klasifikasi] || []) : [];
@@ -675,10 +800,10 @@ function renderActivities() {
 
     const chips = CONFIG.personil.map(function (p) {
       const on = a.personil.some(function (x) { return String(x).toLowerCase() === p.toLowerCase(); });
-      return '<button type="button" class="chip' + (on ? ' on' : '') + '" onclick="togglePersonil(' + i + ',\'' + esc(p) + '\')">' + esc(p) + '</button>';
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" onclick="togglePersonil(' + i + ',\'' + esc(p) + '\',this)">' + esc(p) + '</button>';
     }).join('');
 
-    return '<div class="act">' +
+    return '<div class="act" id="actCard_' + i + '">' +
       '<div class="ahead">' +
         '<div class="atitle"><span class="anum">' + (i + 1) + '</span><b>Activity ' + (i + 1) + '</b></div>' +
         '<div class="aacts">' +
@@ -732,6 +857,13 @@ function renderActivities() {
 
   document.getElementById('addActBtn').classList.toggle('hide', ACTS.length >= MAX_ACTIVITY);
   document.getElementById('dCount').textContent = ACTS.length + ' Activity';
+
+  if (window.gsap && typeof animIdx === 'number') {
+    const targetCard = document.getElementById('actCard_' + animIdx);
+    if (targetCard) {
+      gsap.fromTo(targetCard, { opacity: 0, y: 14, scale: 0.99 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' });
+    }
+  }
 }
 
 function tambahActivity() {
@@ -739,7 +871,7 @@ function tambahActivity() {
   const prev = ACTS[ACTS.length - 1] || null;
   ACTS.push(buatActivityKosong(prev));
   simpanDraft();
-  renderActivities();
+  renderActivities(ACTS.length - 1);
 }
 
 function duplikatActivity(i) {
@@ -749,14 +881,26 @@ function duplikatActivity(i) {
   copy.end = '';
   ACTS.splice(i + 1, 0, copy);
   simpanDraft();
-  renderActivities();
+  renderActivities(i + 1);
 }
 
 function hapusActivity(i) {
   if (ACTS.length <= 1) return;
-  ACTS.splice(i, 1);
-  simpanDraft();
-  renderActivities();
+  const el = document.getElementById('actCard_' + i);
+  if (window.gsap && el) {
+    gsap.to(el, {
+      opacity: 0, y: -10, scale: 0.98, duration: 0.2, ease: 'power2.in',
+      onComplete: function () {
+        ACTS.splice(i, 1);
+        simpanDraft();
+        renderActivities();
+      }
+    });
+  } else {
+    ACTS.splice(i, 1);
+    simpanDraft();
+    renderActivities();
+  }
 }
 
 function ubahKlasifikasi(i, v) {
@@ -766,12 +910,21 @@ function ubahKlasifikasi(i, v) {
   renderActivities();
 }
 
-function togglePersonil(i, nama) {
+function togglePersonil(i, nama, btnEl) {
   const list = ACTS[i].personil;
   const k = list.findIndex(function (x) { return String(x).toLowerCase() === nama.toLowerCase(); });
   if (k > -1) list.splice(k, 1); else list.push(nama);
   simpanDraft();
   renderActivities();
+  if (window.gsap) {
+    const card = document.getElementById('actCard_' + i);
+    const chips = card ? card.querySelectorAll('.chip') : [];
+    chips.forEach(function (c) {
+      if (c.textContent.toLowerCase() === nama.toLowerCase()) {
+        gsap.fromTo(c, { scale: 0.92 }, { scale: 1, duration: 0.22, ease: 'back.out(2)' });
+      }
+    });
+  }
 }
 
 // ---------- Validasi & Kirim ----------
@@ -801,7 +954,7 @@ function kirimDailyForm(e) {
 
   if (errors.length) {
     tampilModal(false, 'Kolom Wajib Belum Lengkap', errors.join('\n'),
-      '<button type="button" class="btn hi" onclick="tutupModal()">Perbaiki Isian</button>');
+      '<button type="button" class="btn hi" onclick="tutupModal()">Perbaiki Isian</button>', true);
     return;
   }
 
@@ -831,7 +984,7 @@ function kirimDailyForm(e) {
     document.getElementById('dailySubmitBtn').disabled = false;
     hapusDraft();
     ACTS = [buatActivityKosong(null)];
-    renderActivities();
+    renderActivities(0);
     tampilModal(false, 'Daily Report Terkirim', res.jumlah + ' activity berhasil dicatat ke sheet Area Auto.',
       '<button type="button" class="btn hi" onclick="tutupModal()">Input Daily Lagi</button>' +
       '<a class="btn-sm" style="justify-content:center;text-decoration:none" href="index.html">Kembali ke Menu</a>');
@@ -840,26 +993,33 @@ function kirimDailyForm(e) {
     tutupModal();
     if (String(err && err.message || err).indexOf('SESI_HABIS') >= 0) { sesiHabis(); return; }
     tampilModal(false, 'Gagal Mengirim', esc(err && err.message ? err.message : String(err)),
-      '<button type="button" class="btn" onclick="tutupModal()">Tutup</button>');
+      '<button type="button" class="btn" onclick="tutupModal()">Tutup</button>', true);
   }).kirimDaily(TIKET, { activities: payloadActs });
 }
 
-function tampilModal(spin, judul, teks, actsHtml) {
+function tampilModal(spin, judul, teks, actsHtml, isErr) {
   document.getElementById('mSpin').classList.toggle('hide', !spin);
   document.getElementById('mTitle').textContent = judul;
   document.getElementById('mText').textContent = teks;
   const a = document.getElementById('mActs');
   a.innerHTML = actsHtml || '';
   a.classList.toggle('hide', !actsHtml);
-  document.getElementById('ov').classList.remove('hide');
+  const ov = document.getElementById('ov');
+  ov.classList.remove('hide');
+  if (window.gsap) {
+    const m = ov.querySelector('.modal');
+    gsap.fromTo(m, { opacity: 0, scale: 0.94, y: 8 }, { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: 'power2.out' });
+    if (isErr) gsap.fromTo(m, { x: -6 }, { x: 0, duration: 0.32, ease: 'elastic.out(1, 0.35)' });
+  }
 }
 function tutupModal() { document.getElementById('ov').classList.add('hide'); }
 
 // ---------- Inisialisasi ----------
+renderSideNav();
 if (!muatDraft()) {
   ACTS = [buatActivityKosong(null)];
 }
-renderActivities();
+renderActivities(0);
 if (TIKET) {
   muatMasterPelanggan();
   muatConfigSheet();
